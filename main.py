@@ -3,6 +3,11 @@
 Deterministic, offline, standard library only. The line lives in entry.txt
 next to this script; the output directory comes from MAKEFUN_OUTPUT_DIR
 (default /output).
+
+The 200-character cap is the middle of the range the sibling one-liner
+bounties use (140 to 240): this brief asks for one line, and the entry is
+106 characters, so the cap guards against accidents rather than squeezing
+the joke.
 """
 import os
 import sys
@@ -23,6 +28,9 @@ def load_entry() -> str:
         raise ValueError(
             f"entry is {len(entry)} characters, over the {MAX_CHARS} limit"
         )
+    # A one-line entry must hold no control characters: a stray tab or
+    # escape would break the "one line" promise even though splitlines()
+    # above already dropped the line breaks.
     if any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in entry):
         raise ValueError("entry must not contain control characters")
     return entry
